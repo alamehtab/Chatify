@@ -11,7 +11,13 @@ const app = express();
 
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: clientOrigin === '*' ? true : clientOrigin.split(',') }));
+// app.use(cors({ origin: clientOrigin === '*' ? true : clientOrigin.split(',') }));
+app.use(cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}))
 if (env !== 'test') app.use(morgan(env === 'production' ? 'combined' : 'dev'));
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', globalLimiter);
