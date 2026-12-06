@@ -9,12 +9,18 @@ const hashCode = (userId, purpose, code) =>
 
 // Creates a 6-digit OTP (stored hashed), replaces any previous one and emails it to `target`.
 async function createOtp({ userId, purpose, target, payload = null }) {
+  console.log("OTP STEP 1: Started");
+
   const since = new Date(Date.now() - cfg.resendCooldownSeconds * 1000);
+  console.log("OTP STEP 2: Existing OTP checked");
+
   if (await Otp.exists({ user: userId, purpose, createdAt: { $gt: since } })) {
     throw new AppError(429, `Please wait ${cfg.resendCooldownSeconds} seconds before requesting another OTP`);
   }
 
   await Otp.deleteMany({ user: userId, purpose });
+  console.log("OTP STEP 3: Old OTP deleted");
+
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   const doc = await Otp.create({
     user: userId,
@@ -24,9 +30,12 @@ async function createOtp({ userId, purpose, target, payload = null }) {
     codeHash: hashCode(userId, purpose, code),
     expiresAt: new Date(Date.now() + cfg.expiryMinutes * 60 * 1000),
   });
+  console.log("OTP STEP 4: OTP saved");
 
   try {
     await sendOtpEmail(target, code, purpose);
+    console.log("OTP STEP 5: Email sent");
+
   } catch (err) {
     console.error('Failed to send OTP email:', err.message);
     await doc.deleteOne();
