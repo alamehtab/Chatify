@@ -1,34 +1,8 @@
-const nodemailer = require('nodemailer');
-const { smtp, env, otp } = require('../config/env');
 
-const transporter = smtp.host
-  ? nodemailer.createTransport({
-    host: smtp.host,
-    port: 587,
-    secure: false,
-    auth: {
-      user: smtp.user,
-      pass: smtp.pass,
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-  })
-  : null;
+const { Resend } = require('resend');
+const { otp } = require('../config/env');
 
-if (transporter) {
-  transporter.verify((error) => {
-    if (error) {
-      console.log("SMTP ERROR:", error.message);
-    } else {
-      console.log("SMTP CONNECTED SUCCESSFULLY");
-    }
-  });
-}
-
-if (!transporter && env === 'production') {
-  console.warn('SMTP is not configured: OTP emails cannot be delivered in production.');
-}
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 const SUBJECTS = {
   register: 'Verify your account',
@@ -37,25 +11,33 @@ const SUBJECTS = {
 };
 
 async function sendOtpEmail(to, code, purpose) {
-  const subject = SUBJECTS[purpose] || 'Your verification code';
-
-  // Development fallback: print the OTP instead of sending an email.
-  if (!transporter) {
-    console.log(`[DEV MAIL] to=${to} | ${subject} | OTP=${code}`);
-    return;
+  if (!process.env.RESEND_API_KEY) {
+    throw new Error('RESEND_API_KEY is not configured');
   }
 
-  const text = `Your verification code is ${code}. It expires in ${otp.expiryMinutes} minutes. If you did not request this, ignore this email.`;
-  console.log("EMAIL STEP 1: Sending email");
+  const subject = SUBJECTS[purpose] || 'Your verification code';
 
-  await transporter.sendMail({
-    from: smtp.from,
+  const text = `Your verification code is ${code}. It expires in ${otp.expiryMinutes} minutes. If you did not request this, ignore this email.`;
+
+  const { data, error } = await resend.emails.send({
+    from: process.env.MAIL_FROM || 'Chatify <onboarding@resend.dev>',
     to,
     subject,
     text,
-    html: `<p>Your verification code is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in ${otp.expiryMinutes} minutes. If you did not request this, you can ignore this email.</p>`,
+    html: `
+      <p>Your verification code is:</p>
+      <h2 style="letter-spacing:4px">${code}</h2>
+      <p>It expires in ${otp.expiryMinutes} minutes.</p>
+      <p>If you did not request this, ignore this email.</p>
+    `,
   });
-  console.log("EMAIL STEP 2: Email sent successfully");
+
+  if (error) {
+    console.error('Resend email error:', error);
+    throw new Error(error.message || 'Failed to send OTP email');
+  }
+
+  console.log('OTP email sent successfully:', data.id);
 }
 
 module.exports = { sendOtpEmail };
