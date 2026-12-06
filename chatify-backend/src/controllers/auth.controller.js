@@ -8,6 +8,8 @@ const Otp = require('../models/Otp');
 
 // POST /auth/register  -> creates an unverified account and emails an OTP
 exports.register = asyncHandler(async (req, res) => {
+  console.log("STEP 1: Register started");
+
   const { name, email, username, phone, password } = req.body;
 
   const taken = await User.findOne({ isVerified: true, $or: [{ email }, { username }, { phone }] });
@@ -15,7 +17,7 @@ exports.register = asyncHandler(async (req, res) => {
     const field = taken.email === email ? 'Email' : taken.username === username ? 'Username' : 'Phone number';
     throw new AppError(409, `${field} is already registered`);
   }
-
+  console.log("STEP 2: User check completed");
   // The same person retrying an unfinished sign-up simply replaces the old pending account.
   const stale = await User.find({ isVerified: false, email }).select('_id');
   if (stale.length) {
@@ -24,7 +26,9 @@ exports.register = asyncHandler(async (req, res) => {
   }
 
   const user = await User.create({ name, email, username, phone, password });
+  console.log("STEP 3: User created");
   await otpService.createOtp({ userId: user._id, purpose: 'register', target: user.email });
+  console.log("STEP 4: OTP completed");
 
   res.status(201).json({ success: true, message: 'Account created. Enter the OTP sent to your email to verify it', data: { email: user.email } });
 });
