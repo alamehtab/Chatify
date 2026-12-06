@@ -4,9 +4,15 @@ const { smtp, env, otp } = require('../config/env');
 const transporter = smtp.host
   ? nodemailer.createTransport({
     host: smtp.host,
-    port: smtp.port,
-    secure: smtp.port === 465,
-    auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
+    port: 587,
+    secure: false,
+    auth: {
+      user: smtp.user,
+      pass: smtp.pass,
+    },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   })
   : null;
 
