@@ -35,6 +35,13 @@ module.exports = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.MAIL_FROM || 'Chat System <no-reply@chatsystem.local>',
   },
+  mail: {
+    // "brevo" | "resend" | "smtp" | "console". Auto-detected from the keys that are set unless MAIL_PROVIDER is given.
+    provider: process.env.MAIL_PROVIDER || (process.env.BREVO_API_KEY ? 'brevo' : process.env.RESEND_API_KEY ? 'resend' : process.env.SMTP_HOST ? 'smtp' : 'console'),
+    brevoApiKey: process.env.BREVO_API_KEY || '',
+    resendApiKey: process.env.RESEND_API_KEY || '',
+    timeoutMs: Number(process.env.MAIL_TIMEOUT_MS) || 10000,
+  },
   upload: {
     dir: path.resolve(process.env.UPLOAD_DIR || 'uploads'),
     maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB) || 10,
