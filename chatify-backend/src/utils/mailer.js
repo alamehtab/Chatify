@@ -3,11 +3,11 @@ const { smtp, env, otp } = require('../config/env');
 
 const transporter = smtp.host
   ? nodemailer.createTransport({
-      host: smtp.host,
-      port: smtp.port,
-      secure: smtp.port === 465,
-      auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
-    })
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.port === 465,
+    auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
+  })
   : null;
 
 if (!transporter && env === 'production') {
@@ -36,6 +36,13 @@ async function sendOtpEmail(to, code, purpose) {
     subject,
     text,
     html: `<p>Your verification code is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in ${otp.expiryMinutes} minutes. If you did not request this, you can ignore this email.</p>`,
+  });
+  console.log("SMTP Config:", {
+    host: smtp.host,
+    port: smtp.port,
+    user: smtp.user,
+    passConfigured: Boolean(smtp.pass),
+    from: smtp.from
   });
 }
 
