@@ -1,20 +1,16 @@
 const nodemailer = require('nodemailer');
 const { smtp, env, otp } = require('../config/env');
 
-const transporter = smtp.host
-  ? nodemailer.createTransport({
-    host: smtp.host,
-    port: 467,
-    secure: false,
-    auth: {
-      user: smtp.user,
-      pass: smtp.pass,
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-  })
-  : null;
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: smtp.user,
+    pass: smtp.pass,
+  },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000,
+})
 
 if (transporter) {
   transporter.verify((error) => {
