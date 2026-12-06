@@ -10,6 +10,16 @@ const transporter = smtp.host
   })
   : null;
 
+if (transporter) {
+  transporter.verify((error) => {
+    if (error) {
+      console.log("SMTP ERROR:", error.message);
+    } else {
+      console.log("SMTP CONNECTED SUCCESSFULLY");
+    }
+  });
+}
+
 if (!transporter && env === 'production') {
   console.warn('SMTP is not configured: OTP emails cannot be delivered in production.');
 }
@@ -37,13 +47,7 @@ async function sendOtpEmail(to, code, purpose) {
     text,
     html: `<p>Your verification code is:</p><h2 style="letter-spacing:4px">${code}</h2><p>It expires in ${otp.expiryMinutes} minutes. If you did not request this, you can ignore this email.</p>`,
   });
-  console.log("SMTP Config:", {
-    host: smtp.host,
-    port: smtp.port,
-    user: smtp.user,
-    passConfigured: Boolean(smtp.pass),
-    from: smtp.from
-  });
+
 }
 
 module.exports = { sendOtpEmail };
