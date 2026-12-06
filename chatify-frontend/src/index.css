@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100; }
+  * { -webkit-tap-highlight-color: transparent; }
+  button { @apply focus:outline-none; }
+}
+
+@layer components {
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(148 163 184 / .5) transparent; }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: rgb(148 163 184 / .45); border-radius: 9999px; }
+  .chat-bg {
+    background-color: rgb(241 245 249);
+    background-image: radial-gradient(rgb(148 163 184 / .18) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .dark .chat-bg { background-color: rgb(2 6 23); background-image: radial-gradient(rgb(148 163 184 / .08) 1px, transparent 1px); }
+  .h-screen-safe { height: 100vh; height: 100dvh; }
+}
