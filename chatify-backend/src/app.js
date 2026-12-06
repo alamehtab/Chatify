@@ -13,7 +13,7 @@ app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 // app.use(cors({ origin: clientOrigin === '*' ? true : clientOrigin.split(',') }));
 app.use(cors({
-    origin: process.env.FRONTEND_URL,
+    origin: process.env.CLIENT_ORIGIN,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
