@@ -19,6 +19,13 @@ app.use('/api', globalLimiter);
 app.get('/health', (req, res) => res.json({ success: true, status: 'ok' }));
 app.use('/api', routes);
 
+app.get("/", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "E-commerce Backend API is running successfully!"
+    });
+});
+
 app.use(notFound);
 app.use(errorHandler);
 
