@@ -159,7 +159,7 @@ export function AppearanceSection() {
   const options = [{ key: 'light', label: 'Light', icon: Sun }, { key: 'dark', label: 'Dark', icon: Moon }, { key: 'system', label: 'System', icon: Monitor }];
 
   return (
-    <Card title="Appearance" description="Choose how Chatly looks on this device.">
+    <Card title="Appearance" description="Choose how Chatify looks on this device.">
       <div className="grid max-w-md grid-cols-3 gap-3" role="radiogroup" aria-label="Theme">
         {options.map(({ key, label, icon: Icon }) => (
           <button key={key} type="button" role="radio" aria-checked={theme === key} onClick={() => setTheme(key)}

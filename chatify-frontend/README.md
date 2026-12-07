@@ -1,4 +1,4 @@
-# Chatly — chat frontend
+# Chatify — chat frontend
 
 React 18 + Vite + Tailwind CSS frontend for the **chat-backend** (Express / MongoDB / Socket.IO) project.
 Every backend endpoint and socket event is wired up.
@@ -52,8 +52,8 @@ While the backend has no SMTP configured, OTP codes are printed in the **backend
 **Docker + nginx (recommended)** – serves the SPA and reverse-proxies the API and WebSockets on one origin:
 
 ```bash
-docker build -t chatly-frontend .
-docker run -p 80:80 -e BACKEND_URL=http://your-backend:5000 chatly-frontend
+docker build -t Chatify-frontend .
+docker run -p 80:80 -e BACKEND_URL=http://your-backend:5000 Chatify-frontend
 ```
 
 **Static hosting** – run `npm run build`, upload `dist/` and either proxy `/api` + `/socket.io` to the backend, or build with `VITE_API_URL=https://api.example.com`. Always configure an SPA fallback to `index.html`.
