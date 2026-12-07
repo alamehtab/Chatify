@@ -12,6 +12,11 @@ exports.register = asyncHandler(async (req, res) => {
 
   const { name, email, username, phone, password } = req.body;
 
+  const userCount = await User.countDocuments()
+  if (userCount > 10) {
+    return res.status(401).json({ message: "Cannot register user!" })
+  }
+
   const taken = await User.findOne({ isVerified: true, $or: [{ email }, { username }, { phone }] });
   if (taken) {
     const field = taken.email === email ? 'Email' : taken.username === username ? 'Username' : 'Phone number';
